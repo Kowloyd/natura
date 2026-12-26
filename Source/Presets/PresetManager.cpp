@@ -93,7 +93,7 @@ void PresetManager::initialise()
         setParam (d.id, d.defV);
     }
     if (extraSetter) extraSetter (juce::ValueTree (kExtraTag));
-    currentName = "Init"; currentCat = "Experimental"; currentIndex = -1; currentIsUserPreset = false; currentFile = {};
+    currentName = "Init"; currentCat = "Experimental"; currentIndex = -1; currentIsUserPreset = false; currentFile = juce::File();
 }
 
 bool PresetManager::load (const PresetInfo& p)
@@ -104,7 +104,7 @@ bool PresetManager::load (const PresetInfo& p)
         if (p.factoryIndex < 0 || p.factoryIndex >= (int) fac.size()) return false;
         initialise();
         for (const auto& [id, value] : fac[(size_t) p.factoryIndex].values) setParam (id, value);
-        currentIsUserPreset = false; currentFile = {};
+        currentIsUserPreset = false; currentFile = juce::File();
     }
     else
     {
@@ -206,7 +206,7 @@ juce::Result PresetManager::remove (const PresetInfo& p)
     if (p.factory) return juce::Result::fail ("Factory presets cannot be deleted.");
     if (! p.file.moveToTrash() && ! p.file.deleteFile()) return juce::Result::fail ("Could not delete preset.");
     favourites.erase (p.key()); saveFavourites();
-    if (p.file == currentFile) { currentFile = {}; currentIsUserPreset = false; }
+    if (p.file == currentFile) { currentFile = juce::File(); currentIsUserPreset = false; }
     refresh();
     return juce::Result::ok();
 }

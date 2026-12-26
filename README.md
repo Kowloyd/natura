@@ -20,4 +20,4 @@ synthesis is included.
 Universal C++20 / JUCE 8 codebase for VST3, AU and Standalone on Windows, macOS (Intel + Apple Silicon) and Linux;
 AAX-ready. See `docs/ARCHITECTURE.md`, `BUILDING.md` and **`DEVELOPMENT_STATUS.md` (not compiled yet)**.
 
-![NATURA GUI preview (rendered from the GUI layout code, not a plugin screenshot)](docs/images/gui_preview_window.png)
+![NATURA running as a Standalone (real screenshot, Linux trial build)](docs/images/gui_real_standalone_linux.png)

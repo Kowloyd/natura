@@ -17,7 +17,7 @@ juce::String titleFace()
    #elif JUCE_WINDOWS
     return "Bahnschrift";
    #else
-    return "DejaVu Sans Condensed";
+    return juce::Font::getDefaultSansSerifFontName();
    #endif
 }
 juce::String bodyFace()
@@ -27,7 +27,7 @@ juce::String bodyFace()
    #elif JUCE_WINDOWS
     return "Segoe UI";
    #else
-    return "DejaVu Sans";
+    return juce::Font::getDefaultSansSerifFontName();
    #endif
 }
 juce::String lcdFace()
@@ -37,7 +37,7 @@ juce::String lcdFace()
    #elif JUCE_WINDOWS
     return "Consolas";
    #else
-    return "DejaVu Sans Mono";
+    return juce::Font::getDefaultMonospacedFontName();
    #endif
 }
 }

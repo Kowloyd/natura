@@ -19,6 +19,15 @@ if VAR=='cool':
     ink=C(0xD6DCE2); inkSoft=C(0x87909A)
 if VAR=='warm':
     cream=C(0x2E2A26); creamLow=C(0x25221F); edge=C(0x45403A); header=C(0x37322C); section=C(0x2A2723); track=C(0x181614); ink=C(0xE0D8CA); inkSoft=C(0x958B7C)
+if VAR=='alu':
+    cream=C(0xC9CCD1); creamLow=C(0xB3B7BD); edge=C(0x80858C); header=C(0xA9AEB5); headerText=C(0x1C2026); section=C(0xBCC0C6)
+    track=C(0x24272B); ink=C(0x1E2227); inkSoft=C(0x4C535B); lcdAcc=C(0x8FD3E8); ledOn=C(0x4FB8DA)
+if VAR=='cashmere':
+    cream=C(0xDACCB9); creamLow=C(0xCBBBA6); edge=C(0x9E8D78); header=C(0xC6B49D); headerText=C(0x2E261E); section=C(0xD1C2AE)
+    track=C(0x2A2622); ink=C(0x2C241C); inkSoft=C(0x6C5D4D); lcdAcc=C(0x8FD3E8); ledOn=C(0x4FB8DA)
+if VAR=='creme':
+    cream=C(0xF3EFE7); creamLow=C(0xE6E0D5); edge=C(0xBDB4A5); header=C(0xE3DCCF); headerText=C(0x2A2620); section=C(0xEBE6DC)
+    track=C(0x2A2723); ink=C(0x2A2620); inkSoft=C(0x6F675B); lcdAcc=C(0x8FD3E8); ledOn=C(0x4FB8DA)
 if VAR=='midnight':
     cream=C(0x1C1D20); creamLow=C(0x161719); edge=C(0x2E3034); header=C(0x232528); section=C(0x1A1B1E); track=C(0x101113)
 ACC=[0xDB7A3C,0xC9604F,0xD6A23C,0x8EA45B,0x4F90A8,0x8AA7B8,0xA07D50,0xB26A90]
@@ -49,7 +58,7 @@ def norm(mn,mx,df,ce=0,sym=False):
     sk=math.log(.5)/math.log((ce-mn)/(mx-mn)); return p**sk
 
 # ---------------------------------------------------------------- canvas
-img=Image.new('RGB',(W*S,H*S),(C(0x0F1215) if VAR=='cool' else C(0x16130F) if VAR=='warm' else C(0x0B0B0C) if VAR=='midnight' else C(0x131416))[:3]); d=ImageDraw.Draw(img,'RGBA')
+img=Image.new('RGB',(W*S,H*S),(C(0x3B3F44) if VAR=='alu' else C(0x4A4036) if VAR=='cashmere' else C(0x5A5247) if VAR=='creme' else C(0x0F1215) if VAR=='cool' else C(0x16130F) if VAR=='warm' else C(0x0B0B0C) if VAR=='midnight' else C(0x131416))[:3]); d=ImageDraw.Draw(img,'RGBA')
 def R(x): return int(round(x*S))
 def box(x,y,w,h): return [R(x),R(y),R(x+w),R(y+h)]
 def grad_rrect(x,y,w,h,c1,c2,rad,target=None):
@@ -128,8 +137,10 @@ def bat(x,y,w,h,label,on=False):
     d.ellipse(box(kx,ty+3,kd,kd),fill=(0,0,0,90)); d.ellipse(box(kx,ty+2,kd,kd),fill=C(0xEDEAE3))
     text(x,y+h-11,w,11,label,F('body',9.5),inkSoft)
 def button(x,y,w,h,label,on=False):
-    grad_rrect(x,y,w,h,lcdAcc if on else C(0x3A3C41),bri(lcdAcc,-.25) if on else C(0x2C2E32),4)
-    d.rounded_rectangle(box(x,y,w,h),R(4),outline=bri(lcdAcc,-.4) if on else C(0x4A4C52),width=max(1,R(.8)))
+    off1,off2,offe=(C(0xE4E6E9),C(0xB7BBC1),C(0x7D828A)) if VAR=='alu' else (C(0xEDE3D6),C(0xC9B9A4),C(0x8E7D69)) if VAR=='cashmere' else (C(0xFBF9F4),C(0xDDD6C9),C(0xA49B8C)) if VAR=='creme' else (C(0x3A3C41),C(0x2C2E32),C(0x4A4C52))
+    if VAR in ('alu','cashmere','creme'): d.rounded_rectangle(box(x,y+1.2,w,h),R(4),fill=(0,0,0,50))
+    grad_rrect(x,y,w,h,lcdAcc if on else off1,bri(lcdAcc,-.25) if on else off2,4)
+    d.rounded_rectangle(box(x,y,w,h),R(4),outline=bri(lcdAcc,-.4) if on else offe,width=max(1,R(.8)))
     text(x+4,y,w-8,h,label,F('body',min(12,h*.46)),C(0x1A1A1A) if on else ink)
 
 # paper texture overlay
@@ -141,12 +152,30 @@ def paper(x,y,w,h,rad):
     mw=Image.fromarray(np.where(n>.5,a,0).astype(np.uint8),'L'); mb=Image.fromarray(np.where(n<=.5,a,0).astype(np.uint8),'L')
     from PIL import ImageChops
     img.paste((255,255,255),(R(x),R(y),R(x)+ww,R(y)+hh),ImageChops.multiply(mw,m)); img.paste((0,0,0),(R(x),R(y),R(x)+ww,R(y)+hh),ImageChops.multiply(mb,m))
+_brush_cache={}
+def brushed(x,y,w,h,rad,strength=1.0):
+    if VAR not in ('alu','cashmere','creme'): return
+    ww,hh=R(w),R(h)
+    if ww<=0 or hh<=0: return
+    rr=np.random.default_rng(ww*7+hh)
+    if VAR=='alu':
+        rows=rr.random((hh,1)); fine=rr.random((hh,ww))*0.35
+        k=np.ones(25)/25; fine=np.apply_along_axis(lambda r: np.convolve(r,k,'same'),1,fine)
+        n=np.clip(rows*0.6+fine,0,1); amt=38
+    else:   # cashmere: soft, matte, woven grain (no streaks)
+        g=rr.random((hh//3+2,ww//3+2)); g=np.kron(g,np.ones((3,3)))[:hh,:ww]
+        n=np.clip(0.5+(g-0.5)*0.55+(rr.random((hh,ww))-0.5)*0.35,0,1); amt=22 if VAR=='cashmere' else 14
+    a=(np.abs(n-0.5)*2*amt*strength).astype(np.uint8)
+    m=Image.new('L',(ww,hh),0); ImageDraw.Draw(m).rounded_rectangle([0,0,ww-1,hh-1],R(rad),fill=255)
+    from PIL import ImageChops
+    mw=Image.fromarray(np.where(n>.5,a,0).astype(np.uint8),'L'); mb=Image.fromarray(np.where(n<=.5,a//2,0).astype(np.uint8),'L')
+    img.paste((255,255,255),(R(x),R(y),R(x)+ww,R(y)+hh),ImageChops.multiply(mw,m)); img.paste((0,0,0),(R(x),R(y),R(x)+ww,R(y)+hh),ImageChops.multiply(mb,m))
 def shadow(x,y,w,h):
     d.rounded_rectangle(box(x-1,y+3-1,w+2,h+2),R(7),fill=(0,0,0,150))
 def panel(x,y,w,h,title,acc,power=None,hl=False,tabs=None,tabw=96,cur=0):
     shadow(x,y,w,h)
-    grad_rrect(x,y,w,h,cream,creamLow,6)
-    grad_rrect(x+.5,y+.5,w-1,30,bri(header,.06),header,6)
+    grad_rrect(x,y,w,h,cream,creamLow,6); brushed(x,y,w,h,6)
+    grad_rrect(x+.5,y+.5,w-1,30,bri(header,.06),header,6); brushed(x+.5,y+.5,w-1,30,6,.7)
     d.rectangle(box(x+.5,y+20,w-1,10.5),fill=header)
     d.rectangle(box(x+.5,y+30,w-1,2),fill=C(acc))
     d.rounded_rectangle(box(x,y,w,h),R(6),outline=C(acc) if hl else edge,width=max(1,R(1.8 if hl else 1.0)))
@@ -157,7 +186,8 @@ def panel(x,y,w,h,title,acc,power=None,hl=False,tabs=None,tabw=96,cur=0):
         xx=x+w-8-len(tabs)*tabw
         for i,t in enumerate(tabs): button(xx+2+i*tabw,y+4,tabw-4,22,t,on=(i==cur))
 def sectionbox(x,y,w,h,title):
-    d.rounded_rectangle(box(x,y,w,h),R(4),fill=section,outline=edge,width=max(1,R(.9)))
+    d.rounded_rectangle(box(x,y,w,h),R(4),fill=section,outline=edge,width=max(1,R(.9))); brushed(x,y,w,h,4,.5)
+    if VAR in ('alu','cashmere','creme'): d.line([R(x+4),R(y+h-1),R(x+w-4),R(y+h-1)],fill=(255,255,255,120),width=R(1)); d.line([R(x+4),R(y+1),R(x+w-4),R(y+1)],fill=(0,0,0,60),width=R(1))
     tw=F('body',10).getlength(title)/S+14; tag(x+6,y+4,tw,14,title)
 def flow(area,items,cw,ch,ww=0):
     ax,ay,aw,ah=area; rows=[[]]; xx=0
@@ -187,7 +217,7 @@ hy=Y0; srcY=hy+90+G; srcH=380; midY=srcY+srcH+G; midH=330; fxY=midY+midH+G; fxH=
 sw=(CW-7*G)//8
 
 # ---- header
-shadow(X0,hy,CW,90); grad_rrect(X0,hy,CW,90,header,creamLow,6)
+shadow(X0,hy,CW,90); grad_rrect(X0,hy,CW,90,cream if VAR in ('alu','cashmere','creme') else header,creamLow,6); brushed(X0,hy,CW,90,6)
 d.rounded_rectangle(box(X0,hy,CW,90),R(6),outline=edge,width=R(1))
 f=F('title',42); s='NATURA'; xx=X0+22
 for ch in s: d.text((R(xx),R(hy+12)),ch,font=f,fill=ink); xx+=f.getlength(ch)/S+11
@@ -256,8 +286,8 @@ fb_=(X0+8,fxY+38,CW-16,fxH-46); cw_=(fb_[2]-40)//6; ch_=(fb_[3]-8)//2
 accs=[FXC,NOISEC,ACC[4],ACC[3]]
 for slot,e in enumerate(order):
     x=fb_[0]+(slot%6)*(cw_+8); y=fb_[1]+(slot//6)*(ch_+8); a=accs[e%4]
-    d.rounded_rectangle(box(x,y,cw_,ch_),R(4),fill=section,outline=edge,width=R(1))
-    d.rounded_rectangle(box(x,y,cw_,24),R(4),fill=header)
+    d.rounded_rectangle(box(x,y,cw_,ch_),R(4),fill=section,outline=edge,width=R(1)); brushed(x,y,cw_,ch_,4,.5)
+    d.rounded_rectangle(box(x,y,cw_,24),R(4),fill=header); brushed(x,y,cw_,24,4,.6)
     text(x+28,y,cw_-100,24,FXT[e],F('title',12),headerText,'l'); led(x+4,y+2,20,False)
     for k,lb in enumerate(("<",">","P")): button(x+cw_-62+k*20,y+3,18,18,lb)
     items=[K("Mix",.4),K("Level",norm(-24,12,0))]
@@ -327,6 +357,20 @@ text(meter[0],meter[1]+meter[3]-20,meter[2],20,"-6.5",F('lcd',15),lcdText)
 # ---------------------------------------------------------------- editor frame (wood) + plaque
 def woodtex(w,h,vertical):
     if VAR=='warm': return woodtex_walnut(w,h,vertical)
+    if VAR in ('cashmere','creme'):
+        ww,hh=(h,w) if vertical else (w,h)
+        rr=np.random.default_rng(9)
+        t=np.clip(.5+(rr.random((hh,ww))-.5)*.25,0,1)[...,None]
+        a,b=(np.array([0x7A,0x6A,0x58]),np.array([0x9C,0x8A,0x75])) if VAR=='cashmere' else (np.array([0xB5,0xAD,0x9F]),np.array([0xD2,0xCB,0xBE])); c=a+(b-a)*t
+        g=np.linspace(1.15,.75,hh)[:,None,None]; c=np.clip(c*g,0,255).astype(np.uint8)
+        im=Image.fromarray(c,'RGB'); return im.rotate(90,expand=True) if vertical else im
+    if VAR=='alu':
+        ww,hh=(h,w) if vertical else (w,h)
+        rr=np.random.default_rng(9); streak=rr.random(hh)[:,None]
+        t=np.clip(.45*streak+.25*rr.random((hh,ww))+.2,0,1)[...,None]
+        a=np.array([0x6E,0x73,0x7A]);b=np.array([0x9E,0xA3,0xAA]); c=a+(b-a)*t
+        g=np.linspace(1.18,.72,hh)[:,None,None]; c=np.clip(c*g,0,255).astype(np.uint8)
+        im=Image.fromarray(c,'RGB'); return im.rotate(90,expand=True) if vertical else im
     ww,hh=(h,w) if vertical else (w,h)
     rr=np.random.default_rng(51); streak=rr.random(hh)[:,None]
     t=np.clip(.35+.35*streak+.12*rr.random((hh,ww))+.06*np.sin(np.arange(ww)[None,:]*.0065+streak*6),0,1)[...,None]
@@ -350,13 +394,13 @@ canvas.paste(woodtex(FR*S,(frameH-FR-FB)*S,True),(0,FR*S)); canvas.paste(woodtex
 view=img.crop((0,0,W*S,(frameH-FR-FB)*S)); canvas.paste(view,(FR*S,FR*S))
 dc=ImageDraw.Draw(canvas,'RGBA')
 # scrollbar
-sbx=(FR+W)*S; dc.rectangle([sbx,FR*S,(frameW-FR)*S,(frameH-FB)*S],fill=C(0x0E0F10))
+sbx=(FR+W)*S; dc.rectangle([sbx,FR*S,(frameW-FR)*S,(frameH-FB)*S],fill=C(0x2C2F33) if VAR=='alu' else C(0x3A3229) if VAR=='cashmere' else C(0x8A8274) if VAR=='creme' else C(0x0E0F10))
 th=int(((frameH-FR-FB)/H)*(frameH-FR-FB)*S); dc.rounded_rectangle([sbx+2*S,FR*S+2*S,(frameW-FR)*S-2*S,FR*S+th],6,fill=C(0x3A3C41))
 dc.rectangle([FR*S-2,FR*S-2,(frameW-FR)*S+2,(frameH-FB)*S+2],outline=(0,0,0,150),width=3)
 for a_,b_ in (((0,0),(FR,FR)),((frameW,0),(frameW-FR,FR)),((0,frameH),(FR,frameH-FB)),((frameW,frameH),(frameW-FR,frameH-FB))):
     dc.line([a_[0]*S,a_[1]*S,b_[0]*S,b_[1]*S],fill=(0,0,0,115),width=2*S)
 fnt=ImageFont.truetype(FD+'DejaVuSans-Bold.ttf',13*S); xx=(FR+6)*S
-for chh in "NATURA  v1.0": dc.text((xx,(frameH-FB/2-8)*S),chh,font=fnt,fill=(233,217,190,140)); xx+=fnt.getlength(chh)+2*S
+for chh in "NATURA  v1.0": dc.text((xx,(frameH-FB/2-8)*S),chh,font=fnt,fill=(30,33,38,200) if VAR in ('alu','cashmere','creme') else (233,217,190,140)); xx+=fnt.getlength(chh)+2*S
 # plaque
 ph=FB*.72; pw=ph*6.2; px=frameW-FR-pw-4; py=frameH-FB+(FB-ph)/2
 dc.rounded_rectangle([px*S,(py+1.5)*S,(px+pw)*S,(py+ph+1.5)*S],int(ph*.22*S),fill=(0,0,0,110))

@@ -1,19 +1,25 @@
 # NATURA — DEVELOPMENT_STATUS
 
-**Compilation status (2026-12-20):**
-- `natura_core` (DSP engine) + `Tools/DemoRender.cpp` — **compiled on Linux (GCC 13, C++20) with the owner's approval,
-  for an offline audio demo only.** 24 factory presets rendered to WAV; all outputs finite, no DC offset, no clipping
-  above the limiter knee except two isolated transients (Winter Storm Howl, Water Slam, < 0.05 % of samples).
-- JUCE plugin (VST3 / AU / Standalone) and GUI: **NOT compiled.** No plugin binaries, installers or CI runs.
-- `natura_tests`: **not compiled / not run** (not part of the approval).
+**Build status (2026-12-23) — first full trial build, authorised by the owner ("nastavi"):**
+- Platform: Linux x86_64, GCC 13, CMake 3.28, JUCE 8.0.4 (local checkout). ALSA/JACK disabled for the trial
+  (headers not available in the build sandbox); X11 extension headers supplied as minimal ABI-compatible stubs.
+- Built: `natura_core`, `natura_tests`, `natura_demo`, **NATURA VST3**, **NATURA Standalone** (Release + Debug + ASan).
+- `natura_tests`: **21 745 checks, 0 failures.**
+- **pluginval strictness 10 (Release VST3): SUCCESS. pluginval strictness 5 under AddressSanitizer: SUCCESS, no memory errors.**
+- Standalone launches and renders the GUI (real screenshot: `docs/images/gui_real_standalone_linux.png`).
+- Warnings: 35, all sign-conversion / float-equality style warnings from JUCE's recommended warning set; none functional.
+- NOT yet done: macOS (universal, AU + auval) and Windows builds, DAW listening tests, CPU profiling.
 
-Bugs found and fixed by the demo render:
-1. MIDI notes were handled before the block's parameter snapshot was refreshed → sources switched on in the
-   same block did not receive notes (all non-Birds presets were silent). Fixed in `NaturaEngine::process`.
-2. Modal resonators had a large DC gain under impulsive excitation (DC up to +0.15 on birds / animals).
-   Resonators now use the band-pass form (1 − z⁻²); a DC blocker was added per voice.
-3. Engine loudness differed by > 25 dB between sources → per-engine output trims (`kTrimDb` in SourceModule) and
-   level fixes in 10 factory presets; Earth fracture / ice transients and wind whistle gain reduced.
+Bugs found and fixed by the trial build:
+1. 4 compile errors (`juce::File = {}` ambiguous in JUCE 8) → `juce::File()`.
+2. Crash at start-up: procedural IR written before `prepareToPlay` allocated the convolver → guarded (`prepared()`).
+3. Use-after-free (found with ASan + pluginval): the processor's `juce::Timer` could fire on an already deleted
+   instance when a host destroys plugins off the message thread → replaced by a joined housekeeping thread;
+   IR generation and re-preparation now serialised by a mutex.
+4. Non-ASCII "·" in a GUI string literal (JUCE expects ASCII from `const char*`) → replaced.
+5. Linux fonts now use JUCE's default sans / mono faces.
+
+Earlier (demo render, 2026-12-20): MIDI/parameter ordering, modal-resonator DC, per-engine loudness — see git history.
 
 ## Completed modules (source written, statically reviewed)
 

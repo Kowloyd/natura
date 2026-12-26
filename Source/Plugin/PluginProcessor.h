@@ -6,7 +6,7 @@
 #include "../AudioAnalysis/ReferenceAnalyzer.h"
 #include "../Presets/PresetManager.h"
 
-class NaturaProcessor final : public juce::AudioProcessor, private juce::Timer
+class NaturaProcessor final : public juce::AudioProcessor
 {
 public:
     NaturaProcessor();
@@ -79,7 +79,15 @@ public:
     juce::AudioFormatManager formats;
 
 private:
-    void timerCallback() override;
+    /** Housekeeping on a dedicated thread (not a juce::Timer): it is stopped and joined deterministically in the
+        destructor, so it can never run on a deleted instance — even when a host destroys plugins off the message thread. */
+    struct Housekeeper final : public juce::Thread
+    {
+        explicit Housekeeper (NaturaProcessor& p) : juce::Thread ("NATURA housekeeping"), owner (p) {}
+        void run() override { while (! threadShouldExit()) { owner.housekeeping(); wait (33); } }
+        NaturaProcessor& owner;
+    };
+    void housekeeping();
     static juce::AudioProcessorValueTreeState::ParameterLayout createLayout();
     juce::ValueTree makeExtraState() const;
     void restoreExtraState (const juce::ValueTree& extra);
@@ -107,6 +115,8 @@ private:
     juce::ValueTree morphA, morphB;
     float lastMorph = -1.0f;
     double currentRate = 48000.0;
+    std::atomic<bool> prepared { false };
+    Housekeeper housekeeper { *this };   // declared last: constructed after, destroyed before everything it touches
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (NaturaProcessor)
 };

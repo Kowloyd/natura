@@ -4,6 +4,7 @@
 #include "../DSP/FFT.h"
 #include "../DSP/DelayLine.h"
 #include "../DSP/Filters.h"
+#include <mutex>
 
 namespace natura
 {
@@ -33,6 +34,7 @@ public:
     /** Message thread. Returns false if a previous IR has not been picked up yet (try later). */
     bool loadIR (const float* irL, const float* irR, int len)
     {
+        if (! prepared() || irL == nullptr || irR == nullptr || len <= 0) return false;   // not prepared yet: try again later
         if (pending.load (std::memory_order_acquire)) return false;
         const int target = 1 - active.load (std::memory_order_acquire);
         auto& s = slots[(size_t) target];
@@ -73,6 +75,7 @@ public:
         if (++fill >= B) { fill = 0; block(); }
     }
     bool hasIR() const noexcept { return slots[(size_t) active.load (std::memory_order_relaxed)].parts > 0; }
+    bool prepared() const noexcept { return ! fdl[0].empty(); }
 
 private:
     void block() noexcept
@@ -125,6 +128,7 @@ public:
 
     void prepare (double sampleRate, int) override
     {
+        const std::lock_guard<std::mutex> lock (irMutex);   // never re-allocate while an IR is being written
         sr = sampleRate;
         for (auto& d : lines) d.prepare ((int) (0.25 * sampleRate) + 64);
         for (auto& f : damp) f.prepare (sampleRate);
@@ -186,7 +190,8 @@ public:
     /** Generates a procedural stereo IR: exponentially decaying, frequency-dependent noise with early reflections. */
     void serviceIR()
     {
-        if (! irNeedsUpdate()) return;
+        const std::lock_guard<std::mutex> lock (irMutex);
+        if (! irNeedsUpdate() || ! conv.prepared()) return;   // never before prepare(): buffers are not allocated yet
         const float size = irSize.load(), decay = irDecay.load(), damping = irDamp.load();
         const int len = std::min ((int) (kMaxIrSeconds * sr), (int) (std::max (0.2f, decay) * 1.2f * sr));
         std::vector<float> L ((size_t) len), R ((size_t) len);
@@ -211,7 +216,7 @@ public:
         if (conv.loadIR (L.data(), R.data(), len)) irDirty.store (false);
     }
     /** Loads a user impulse response (message thread, already resampled to the current sample rate). */
-    void loadUserIR (const float* L, const float* R, int len) { if (conv.loadIR (L, R, len)) userIR = true; }
+    void loadUserIR (const float* L, const float* R, int len) { const std::lock_guard<std::mutex> lock (irMutex); if (conv.loadIR (L, R, len)) userIR = true; }
     void clearUserIR() { userIR = false; irDirty.store (true); }
     bool hasUserIR() const noexcept { return userIR; }
 
@@ -229,8 +234,9 @@ private:
     dsp::DelayLine preL, preR;
     PartitionedConvolver conv;
     std::atomic<float> irSize { -1 }, irDecay { -1 }, irDamp { -1 };
-    std::atomic<bool> irDirty { true };
-    bool userIR = false;
+    std::atomic<bool> irDirty { false };   // set by process() only when Convolution mode needs a (new) IR
+    std::atomic<bool> userIR { false };
+    std::mutex irMutex;
     double modPh = 0;
     Rng rng;
 };

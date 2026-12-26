@@ -66,10 +66,15 @@ NaturaProcessor::NaturaProcessor()
     for (auto& c : ccMap) c.store (-1);
     formats.registerBasicFormats();
     scopeData.assign ((size_t) scopeFifo.getTotalSize(), 0.0f);
-    startTimerHz (30);
+    housekeeper.startThread (juce::Thread::Priority::low);
 }
 
-NaturaProcessor::~NaturaProcessor() { stopTimer(); }
+NaturaProcessor::~NaturaProcessor()
+{
+    housekeeper.signalThreadShouldExit();
+    housekeeper.notify();
+    housekeeper.stopThread (3000);
+}
 
 bool NaturaProcessor::isBusesLayoutSupported (const BusesLayout& layouts) const
 {
@@ -81,6 +86,7 @@ void NaturaProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
 {
     currentRate = sampleRate;
     synth.prepare (sampleRate, samplesPerBlock);
+    prepared.store (true);
     midiEvents.clear();
     midiEvents.reserve (4096);
     setLatencySamples (0);   // spectral FX latency is compensated internally on their dry path only
@@ -184,7 +190,7 @@ int NaturaProcessor::readScope (float* dest, int maxSamples)
 }
 
 //==============================================================================
-void NaturaProcessor::timerCallback()
+void NaturaProcessor::housekeeping()
 {
     // MIDI learn values → host parameters (message thread)
     int s1, n1, s2, n2;
@@ -197,7 +203,7 @@ void NaturaProcessor::timerCallback()
     for (int i = 0; i < n2; ++i) apply (learnQueue[(size_t) (s2 + i)]);
     learnFifo.finishedRead (n1 + n2);
 
-    synth.fxRack().space().serviceIR();     // procedural IR generation off the audio thread
+    if (prepared.load()) synth.fxRack().space().serviceIR();     // procedural IR generation off the audio thread
     synth.sampleSlot().collect();           // free retired sample buffers
 
     const float morph = raw[(size_t) pid::global (pid::PresetMorph)]->load();
@@ -315,7 +321,7 @@ bool NaturaProcessor::loadImpulseResponse (const juce::File& f)
     return true;
 }
 
-void NaturaProcessor::clearImpulseResponse() { synth.fxRack().space().clearUserIR(); irFile = {}; }
+void NaturaProcessor::clearImpulseResponse() { synth.fxRack().space().clearUserIR(); irFile = juce::File(); }
 
 void NaturaProcessor::applyAnalysisToSource (int s, int what)
 {

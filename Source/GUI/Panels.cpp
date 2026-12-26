@@ -252,7 +252,7 @@ void DetailPanel::showSource (int s)
 {
     src = s;
     accent = ui::col::sourceAccent (s);
-    setTitle (juce::String::formatted ("SOURCE %02d  ·  ", s + 1) + kSourceInfo[s].title + "  ·  DETAIL");
+    setTitle (juce::String::formatted ("SOURCE %02d  |  ", s + 1) + kSourceInfo[s].title + "  |  DETAIL");
     for (size_t i = 0; i < knobs.size(); ++i) knobs[i]->rebind (pid::src (s, knobLocal[i]), accent);
     for (size_t i = 0; i < choices.size(); ++i) choices[i]->rebind (pid::src (s, choiceLocal[i]));
     for (size_t i = 0; i < toggles.size(); ++i) toggles[i]->rebind (pid::src (s, toggleLocal[i]));
