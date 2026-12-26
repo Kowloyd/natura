@@ -1,0 +1,73 @@
+# NATURA — Windows build (VST3 + Standalone, x64, MSVC 2022).
+# Runs ONLY on a push to the dedicated branch `build/windows` or when started manually.
+# Publishes the plugin as a GitHub pre-release and writes the build / test / pluginval logs to the `ci-logs` branch.
+name: NATURA Windows build
+on:
+  workflow_dispatch:
+  push:
+    branches: [ "build/windows" ]
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 120
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure (Visual Studio 2022, x64)
+        run: |
+          mkdir -p ci-logs
+          cmake -B build -G "Visual Studio 17 2022" -A x64 -DNATURA_BUILD_TESTS=ON 2>&1 | tee ci-logs/configure.txt
+          exit ${PIPESTATUS[0]}
+
+      - name: Build VST3 + Standalone + tests
+        run: |
+          cmake --build build --config Release --parallel --target NATURA_VST3 NATURA_Standalone natura_tests -- /m /v:minimal 2>&1 | tee ci-logs/build.txt
+          exit ${PIPESTATUS[0]}
+
+      - name: Unit tests
+        run: |
+          ./build/Release/natura_tests.exe 2>&1 | tee ci-logs/tests.txt
+          exit ${PIPESTATUS[0]}
+
+      - name: pluginval (strictness 10)
+        run: |
+          curl -sSL -o pluginval.zip https://github.com/Tracktion/pluginval/releases/download/v1.0.4/pluginval_Windows.zip
+          7z x -y pluginval.zip > /dev/null
+          ./pluginval.exe --strictness-level 10 --validate-in-process --timeout-ms 600000 "build/NATURA_artefacts/Release/VST3/NATURA.vst3" 2>&1 | tee ci-logs/pluginval.txt
+          exit ${PIPESTATUS[0]}
+
+      - name: Package
+        run: |
+          mkdir -p dist/NATURA_Windows_x64
+          cp -r build/NATURA_artefacts/Release/VST3/NATURA.vst3 dist/NATURA_Windows_x64/
+          cp build/NATURA_artefacts/Release/Standalone/NATURA.exe dist/NATURA_Windows_x64/
+          printf "NATURA by fiftyONE3 - Windows x64 build %s (commit %s)\r\n\r\nVST3: copy NATURA.vst3 to C:\\\\Program Files\\\\Common Files\\\\VST3\\\\\r\nStandalone: run NATURA.exe\r\n\r\nTrial build: unit tests and pluginval strictness 10 passed in CI. Not yet listening-tested in a DAW.\r\n" "${{ github.run_number }}" "${GITHUB_SHA::7}" > dist/NATURA_Windows_x64/README.txt
+          cd dist && 7z a -tzip ../NATURA_Windows_x64.zip NATURA_Windows_x64 > /dev/null
+
+      - name: Publish pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="windows-build-${{ github.run_number }}"
+          gh release create "$TAG" NATURA_Windows_x64.zip --target "$GITHUB_SHA" --prerelease \
+            --title "NATURA Windows x64 build ${{ github.run_number }}" \
+            --notes "Windows x64 (MSVC 2022) build of commit ${GITHUB_SHA::7}: VST3 + Standalone. Unit tests and pluginval strictness 10 passed in CI. Trial build, not yet listening-tested in a DAW."
+
+      - name: Write logs to the ci-logs branch
+        if: always()
+        run: |
+          echo "run=${{ github.run_number }} commit=${GITHUB_SHA} status=${{ job.status }}" > ci-logs/status.txt
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          rm -rf /tmp/logrepo && mkdir -p /tmp/logrepo && cd /tmp/logrepo
+          git init -q && git checkout -q -b ci-logs
+          mkdir -p windows && cp "$GITHUB_WORKSPACE"/ci-logs/*.txt windows/ 2>/dev/null || true
+          git add -A && git commit -qm "Windows build ${{ github.run_number }}: ${{ job.status }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" ci-logs
