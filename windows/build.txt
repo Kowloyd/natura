@@ -1,0 +1,111 @@
+MSBuild version 17.14.60+43b635718 for .NET Framework
+
+  Checking File Globs
+  1>Checking Build System
+  Generating NATURA_artefacts/JuceLibraryCode/NATURA_resources.rc
+  Building Custom Rule D:/a/natura/natura/CMakeLists.txt
+  NATURA_rc_lib.vcxproj -> D:\a\natura\natura\build\NATURA_rc_lib.dir\Release\NATURA_rc_lib.lib
+  Generating juce_binarydata_NaturaBinaryData/JuceLibraryCode/BinaryData1.cpp, juce_binarydata_NaturaBinaryData/JuceLibraryCode/BinaryData.h
+  Building Custom Rule D:/a/natura/natura/CMakeLists.txt
+  BinaryData1.cpp
+  NaturaBinaryData.vcxproj -> D:\a\natura\natura\build\Release\NaturaBinaryData.lib
+  Building Custom Rule D:/a/natura/natura/CMakeLists.txt
+  Building Custom Rule D:/a/natura/natura/CMakeLists.txt
+  Parameters.cpp
+  juce_VST3ManifestHelper.cpp
+  NaturaEngine.cpp
+  SourceGenerators.cpp
+  ReferenceAnalyzer.cpp
+  FactoryPresets.cpp
+C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\include\utility(274,54): warning C4244: 'initializing': conversion from '_Ty' to '_Ty2', possible loss of data [D:\a\natura\natura\build\natura_core.vcxproj]
+C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\include\utility(274,54): warning C4244:         with [D:\a\natura\natura\build\natura_core.vcxproj]
+C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\include\utility(274,54): warning C4244:         [ [D:\a\natura\natura\build\natura_core.vcxproj]
+C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\include\utility(274,54): warning C4244:             _Ty=int [D:\a\natura\natura\build\natura_core.vcxproj]
+C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\include\utility(274,54): warning C4244:         ] [D:\a\natura\natura\build\natura_core.vcxproj]
+C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\include\utility(274,54): warning C4244:         and [D:\a\natura\natura\build\natura_core.vcxproj]
+C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\include\utility(274,54): warning C4244:         [ [D:\a\natura\natura\build\natura_core.vcxproj]
+C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\include\utility(274,54): warning C4244:             _Ty2=float [D:\a\natura\natura\build\natura_core.vcxproj]
+C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\include\utility(274,54): warning C4244:         ] [D:\a\natura\natura\build\natura_core.vcxproj]
+  (compiling source file '../Source/Presets/FactoryPresets.cpp')
+      C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\include\utility(274,54):
+      the template instantiation context (the oldest one first) is
+          D:\a\natura\natura\Source\Presets\FactoryPresets.cpp(11,14):
+          see reference to function template instantiation 'std::pair<std::string,float>::pair<const char(&)[6],int,0>(_Other1,_Other2 &&) noexcept(false)' being compiled
+          with
+          [
+              _Other1=const char (&)[6],
+              _Other2=int
+          ]
+  
+  Generating Code...
+  juce_vst3_helper.vcxproj -> D:\a\natura\natura\build\Release\juce_vst3_helper.exe
+  natura_core.vcxproj -> D:\a\natura\natura\build\Release\natura_core.lib
+  Generating NATURA_artefacts/JuceLibraryCode/JuceHeader.h
+  Building Custom Rule D:/a/natura/natura/CMakeLists.txt
+  PluginProcessor.cpp
+  PresetManager.cpp
+  NaturaLookAndFeel.cpp
+  Widgets.cpp
+  Panels.cpp
+  Workbench.cpp
+  PluginEditor.cpp
+  juce_audio_processors.cpp
+  juce_audio_processors_ara.cpp
+  juce_audio_processors_lv2_libs.cpp
+  juce_gui_extra.cpp
+  juce_gui_basics.cpp
+  juce_graphics.cpp
+  juce_graphics_Harfbuzz.cpp
+D:\a\natura\natura\build\_deps\juce-src\modules\juce_gui_basics\juce_gui_basics.cpp(61): warning : This version of JUCE does not use the splash screen, the flag JUCE_DISPLAY_SPLASH_SCREEN is ignored [D:\a\natura\natura\build\NATURA.vcxproj]
+  juce_events.cpp
+  juce_core.cpp
+  juce_core_CompilationTime.cpp
+  juce_data_structures.cpp
+  juce_audio_basics.cpp
+  juce_audio_utils.cpp
+  juce_audio_formats.cpp
+  juce_audio_devices.cpp
+  juce_dsp.cpp
+  juce_graphics_Sheenbidi.c
+  NATURA.vcxproj -> D:\a\natura\natura\build\NATURA_artefacts\Release\NATURA_SharedCode.lib
+  Building Custom Rule D:/a/natura/natura/CMakeLists.txt
+  juce_audio_plugin_client_AAX.cpp
+  juce_audio_plugin_client_AAX_utils.cpp
+  juce_audio_plugin_client_ARA.cpp
+  juce_audio_plugin_client_LV2.cpp
+  juce_audio_plugin_client_Standalone.cpp
+  juce_audio_plugin_client_Unity.cpp
+  juce_audio_plugin_client_VST2.cpp
+  juce_audio_plugin_client_VST3.cpp
+     Creating library D:/a/natura/natura/build/NATURA_artefacts/Release/VST3/NATURA.lib and object D:/a/natura/natura/build/NATURA_artefacts/Release/VST3/NATURA.exp
+  Generating code
+  Finished generating code
+  NATURA_VST3.vcxproj -> D:\a\natura\natura\build\NATURA_artefacts\Release\VST3\NATURA.vst3\Contents\x86_64-win\NATURA.vst3
+  removing moduleinfo.json
+  creating D:/a/natura/natura/build/NATURA_artefacts/Release/VST3/NATURA.vst3/Contents/Resources/moduleinfo.json
+MSBuild version 17.14.60+43b635718 for .NET Framework
+
+  Checking File Globs
+  NATURA_rc_lib.vcxproj -> D:\a\natura\natura\build\NATURA_rc_lib.dir\Release\NATURA_rc_lib.lib
+  natura_core.vcxproj -> D:\a\natura\natura\build\Release\natura_core.lib
+  NaturaBinaryData.vcxproj -> D:\a\natura\natura\build\Release\NaturaBinaryData.lib
+  NATURA.vcxproj -> D:\a\natura\natura\build\NATURA_artefacts\Release\NATURA_SharedCode.lib
+  Building Custom Rule D:/a/natura/natura/CMakeLists.txt
+  juce_audio_plugin_client_AAX.cpp
+  juce_audio_plugin_client_AAX_utils.cpp
+  juce_audio_plugin_client_ARA.cpp
+  juce_audio_plugin_client_LV2.cpp
+  juce_audio_plugin_client_Standalone.cpp
+  juce_audio_plugin_client_Unity.cpp
+  juce_audio_plugin_client_VST2.cpp
+  juce_audio_plugin_client_VST3.cpp
+  Generating code
+  Finished generating code
+  NATURA_Standalone.vcxproj -> D:\a\natura\natura\build\NATURA_artefacts\Release\Standalone\NATURA.exe
+MSBuild version 17.14.60+43b635718 for .NET Framework
+
+  Checking File Globs
+  natura_core.vcxproj -> D:\a\natura\natura\build\Release\natura_core.lib
+  Building Custom Rule D:/a/natura/natura/CMakeLists.txt
+  NaturaTests.cpp
+  natura_tests.vcxproj -> D:\a\natura\natura\build\Release\natura_tests.exe
