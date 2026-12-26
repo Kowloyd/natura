@@ -28,7 +28,7 @@ jobs:
 
       - name: Build VST3 + Standalone + tests
         run: |
-          cmake --build build --config Release --parallel --target NATURA_VST3 NATURA_Standalone natura_tests -- /m /v:minimal 2>&1 | tee ci-logs/build.txt
+          cmake --build build --config Release --parallel --target NATURA_VST3 NATURA_Standalone natura_tests 2>&1 | tee ci-logs/build.txt
           exit ${PIPESTATUS[0]}
 
       - name: Unit tests
